@@ -1,6 +1,10 @@
 # Step-by-Step Math & Financial Tutor
 
-A containerized full-stack MLOps web application serving a fine-tuned **Qwen2.5-0.5B** model (`Menghak14/qwen2.5-0.5b-math-tutor`) on CPU for structured step-by-step math and financial problem solving.
+[![Hugging Face Model](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Menghak14%2Fqwen2.5--0.5b--math--tutor-yellow)](https://huggingface.co/Menghak14/qwen2.5-0.5b-math-tutor)
+
+A containerized full-stack MLOps web application serving a fine-tuned **Qwen2.5-0.5B** model ([`Menghak14/qwen2.5-0.5b-math-tutor`](https://huggingface.co/Menghak14/qwen2.5-0.5b-math-tutor)) on CPU for structured step-by-step math and financial problem solving.
+
+- **Fine-Tuned Model on Hugging Face:** [https://huggingface.co/Menghak14/qwen2.5-0.5b-math-tutor](https://huggingface.co/Menghak14/qwen2.5-0.5b-math-tutor)
 
 Every response follows a strict pedagogical format:
 - **Given**
@@ -57,7 +61,7 @@ Default `.env` variables:
 - `POSTGRES_USER` — PostgreSQL username (default: `llm`)
 - `POSTGRES_PASSWORD` — PostgreSQL password
 - `POSTGRES_DB` — PostgreSQL database name (default: `math_tutor`)
-- `MODEL_ID` — Hugging Face model ID (default: `Menghak14/qwen2.5-0.5b-math-tutor`)
+- `MODEL_ID` — Hugging Face model ID (default: [`Menghak14/qwen2.5-0.5b-math-tutor`](https://huggingface.co/Menghak14/qwen2.5-0.5b-math-tutor))
 
 ### 2. Build and Run
 
