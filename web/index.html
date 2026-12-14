@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Step-by-Step Math & Financial Tutor</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 780px; margin: 36px auto; padding: 0 16px; color: #18181b; }
+    h1 { margin-bottom: 4px; }
+    .meta { color: #52525b; font-size: 14px; margin: 6px 0 16px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .chip { background: #e4e4e7; border: none; border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+    .chip:hover { background: #d4d4d8; }
+    textarea { width: 100%; height: 76px; font-size: 15px; padding: 10px; box-sizing: border-box; border: 1px solid #d4d4d8; border-radius: 8px; }
+    button.primary { background: #2563eb; color: white; border: none; border-radius: 8px; padding: 10px 20px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 10px; }
+    button.primary:disabled { background: #93c5fd; cursor: not-allowed; }
+    pre { background: #f4f4f5; padding: 16px; white-space: pre-wrap; border-radius: 8px; line-height: 1.5; border: 1px solid #e4e4e7; }
+    .history-item { background: #fafafa; border: 1px solid #e4e4e7; border-radius: 8px; padding: 12px; margin-top: 10px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h1>Math & Financial Tutor</h1>
+  <div class="meta" id="status">Checking Docker services...</div>
+
+  <div class="chips">
+    <button class="chip" onclick="setPrompt('Calculate the future value of $3,200 invested at 7% annual compound interest for 4 years.')">Compound Interest</button>
+    <button class="chip" onclick="setPrompt('A company has fixed costs of $4,500. Each item sells for $45 and costs $30 to make. How many items must be sold to break even?')">Break-Even Units</button>
+    <button class="chip" onclick="setPrompt('A laptop costs $950 and is on sale for 18% off. What is the final sale price?')">Sale Discount</button>
+    <button class="chip" onclick="setPrompt('A delivery service charges a $4 base fee plus $3 per kilometer. If the total bill is $25, how many kilometers was the delivery?')">Linear Equation</button>
+  </div>
+
+  <textarea id="prompt">Calculate the future value of $3,200 invested at 7% annual compound interest for 4 years.</textarea>
+  <button class="primary" id="solveBtn" onclick="solveProblem()">Solve Step-by-Step</button>
+
+  <div class="meta" id="stats"></div>
+  <pre id="output">Click "Solve Step-by-Step" to run your fine-tuned Qwen2.5-0.5B model...</pre>
+
+  <h3>Recent Solved Problems (PostgreSQL)</h3>
+  <div id="history"></div>
+
+  <script>
+    function setPrompt(text) {
+      document.getElementById('prompt').value = text;
+    }
+
+    async function refreshDashboard() {
+      try {
+        const h = await fetch('/api/health').then(r => r.json());
+        const s = await fetch('/api/stats').then(r => r.json());
+        const hist = await fetch('/api/history').then(r => r.json());
+
+        document.getElementById('status').textContent =
+          `API: ${h.api} | Database: ${h.database} | Model: ${h.model}`;
+        document.getElementById('stats').textContent =
+          `Problems solved: ${s.total_solved} | Avg CPU inference time: ${s.avg_latency_ms} ms`;
+
+        document.getElementById('history').innerHTML = hist.map(item =>
+          `<div class="history-item"><strong>#${item.id}:</strong> ${item.prompt}<br><small style="color:#52525b;">Latency: ${item.latency_ms} ms</small></div>`
+        ).join('');
+      } catch (e) {
+        document.getElementById('status').textContent = 'Waiting for services to become healthy...';
+      }
+    }
+
+    async function solveProblem() {
+      const btn = document.getElementById('solveBtn');
+      const prompt = document.getElementById('prompt').value;
+      btn.disabled = true;
+      document.getElementById('output').textContent = 'Thinking step-by-step on local CPU (takes ~2-5 seconds)...';
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt, max_new_tokens: 200, temperature: 0.1 })
+        }).then(r => r.json());
+
+        document.getElementById('output').textContent = `${res.text}\n\n[Generated in ${res.latency_ms} ms]`;
+        refreshDashboard();
+      } catch (err) {
+        document.getElementById('output').textContent = 'Error connecting to API. Check: docker compose logs -f model';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    refreshDashboard();
+  </script>
+</body>
+</html>
