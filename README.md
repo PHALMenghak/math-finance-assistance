@@ -12,6 +12,10 @@ Every response follows a strict pedagogical format:
 - **Step-by-Step Calculation**
 - **Final Answer**
 
+## Homepage Preview
+
+![Math & Financial Tutor Homepage](results/image.png)
+
 ## Architecture
 
 The stack runs via Docker Compose with four services:
@@ -36,6 +40,8 @@ math-finance-assistance/
 │   ├── Dockerfile
 │   ├── requirements.txt
 │   └── server.py          # Hugging Face CPU inference server
+├── results/
+│   └── image.png          # Homepage UI preview screenshot
 ├── web/
 │   ├── Dockerfile
 │   ├── index.html         # Single-page interactive tutor UI
